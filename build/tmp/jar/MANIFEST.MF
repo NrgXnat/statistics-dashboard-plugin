@@ -1,0 +1,13 @@
+Manifest-Version: 1.0
+Application-Name: XNAT Statistics Dashboard
+Implementation-CleanTag: false
+Implementation-Branch: master
+Build-Date: Mon Apr 28 10:19:47 IST 2025
+Build-Number: Manual
+Implementation-Version: 1.0-SNAPSHOT
+Implementation-Sha-Full: 28d4efdb1c36b9ecb0b5bdd6092fafcdbe283a2d
+Implementation-Sha: 28d4efdb1c
+Implementation-Dirty: true
+Implementation-Commit: 0
+Implementation-LastTag: 1.0.0
+
