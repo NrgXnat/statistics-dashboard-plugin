@@ -171,14 +171,21 @@ XNAT.plugin.SDB.statisticsManager = new function (){
 	this.innerPanelHeight="150px";
 	this.graphSize="310px";
 	this.computedStats=[];
+	this.errorBarChart;
 
 	this.createErrorBarChart=function() {
+	    if (XNAT.plugin.SDB.statisticsManager.computedStats.length === 0) {
+            alert("Please select data to create the Error bar by generating statistics");
+            return;
+	    }
+
 	    //X_Axis label, Y_Axis labels
         var X_AXIS = 'Buckets';
         var Y_AXIS = 'Values';
         let labelContent = spawn('div.panel', [
                     spawn('label','Label for X-Axis:'),
                     spawn('input', { type: 'text', id: 'xaxisLabel' }),
+                    spawn('br.clear'),
                     spawn('br.clear'),
                     spawn('label','Label for Y-Axis:'),
                     spawn('input', { type: 'text', id: 'yaxisLabel' })
@@ -257,7 +264,7 @@ XNAT.plugin.SDB.statisticsManager = new function (){
         }
 
 
-        var errorBarChart = new Chart(ctx, {
+        XNAT.plugin.SDB.statisticsManager.errorBarChart = new Chart(ctx, {
                 type: HORIZONTAL ? 'horizontalBar' : 'bar',
                 data: barChartData,
 
@@ -358,10 +365,40 @@ XNAT.plugin.SDB.statisticsManager = new function (){
 	  }
     }
 
+    this.hide=function(fieldid){
+    		for(var rwfhI=0;rwfhI<XNAT.plugin.SDB.statisticsManager.computedStats.length;rwfhI++){
+    			var field = XNAT.plugin.SDB.statisticsManager.computedStats[rwfhI];
+    			if(field.key==fieldid){
+    				XNAT.plugin.SDB.statisticsManager.computedStats.splice(rwfhI,1);
+    				break;
+    			}
+    		}
+    }
+
+    this.statsAlreadyComputed=function(fieldid){
+    		for(var rwfhI=0;rwfhI<XNAT.plugin.SDB.statisticsManager.computedStats.length;rwfhI++){
+    			var field = XNAT.plugin.SDB.statisticsManager.computedStats[rwfhI];
+    			if(field.key==fieldid){
+    			    return true;
+    			}
+    		}
+    	return false;
+    }
+
+
+    this.removeFilterBox=function(fieldId){
+    	XNAT.plugin.SDB.statisticsManager.hide(fieldId);
+    	$("#"+fieldId+"_stats_p").remove();
+    	XNAT.plugin.SDB.statisticsManager.errorBarChart.destroy();
+    }
+
 	this.displayStats=function(){
 	    var precision = 5;
 	    var selectedField = $('#quick-filters').find(':selected');
 	    var selectedFieldKey = selectedField.val();
+	    if (selectedFieldKey==="" || XNAT.plugin.SDB.statisticsManager.statsAlreadyComputed(selectedFieldKey)) {
+	        return;
+	    }
 	    var selectedFieldHeader = selectedField.text();
 	    var panelId = selectedFieldKey + "_stats";
 	    var fieldValues = [];
@@ -371,7 +408,7 @@ XNAT.plugin.SDB.statisticsManager = new function (){
                 fieldValues.push(Number(row[selectedFieldKey]));
             }
         });
-        $("#dashboard_filters").append("<div class='dashboardPanel' id='" + panelId + "_p' style='width:"+ this.panelSize + "'><h1>" + selectedFieldHeader + " <img src='" + serverRoot + "/images/close.jpg' style='float:right;margin-right:20px' class='closePanel' data-fieldid='" + panelId+"_p" + "'/></h1><div id='" + panelId + "' class='panelGroup' style='height:"+ this.innerPanelHeight +";width:"+ this.innerPanelSize + "'></div></div>");
+        $("#dashboard_filters").append("<div class='dashboardPanel' id='" + panelId + "_p' style='width:"+ this.panelSize + "'><h1>" + selectedFieldHeader + " <img src='" + serverRoot + "/images/close.jpg' style='float:right;margin-right:20px' class='closePanel'  data-fieldid='" + selectedFieldKey + "'/></h1><div id='" + panelId + "' class='panelGroup' style='height:"+ this.innerPanelHeight +";width:"+ this.innerPanelSize + "'></div></div>");
         var panel=$('#' + panelId);
         panel.innerHTML="";
         var mean = XNAT.plugin.SDB.statisticsManager.roundToN(ss.mean(fieldValues),precision);
@@ -388,10 +425,12 @@ XNAT.plugin.SDB.statisticsManager = new function (){
         li=ul.append('<li>Variance: ' + computedStatsForSelection['variance']  +'</li>');
         li=ul.append('<li>Std Deviation: ' + computedStatsForSelection['stdDeviation']  +'</li>');
         this.computedStats.push(computedStatsForSelection);
+        $(".closePanel").click(function(e1, e2){
+        	XNAT.plugin.SDB.statisticsManager.removeFilterBox(e1.target.attributes["data-fieldid"].value);
+        });
     }
 
 }
-
 
 //get the ball rolling
 XNAT.plugin.SDB.launchTable.init();

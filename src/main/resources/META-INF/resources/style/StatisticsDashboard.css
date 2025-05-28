@@ -75,7 +75,6 @@ body {
 }
 
 .dashboardPanel h1 {
-	background:url(/images/stats-h1-bg.png) repeat #f0f0f0;
 	border-bottom:1px solid #bbbdbf;
 	border-radius: 2px 2px 0 0;
 	-moz-border-radius: 2px 2px 0 0;
@@ -147,7 +146,6 @@ color:black;
 .dashboardPanelCommand {
 	position:absolute;
 	bottom:8px;
-	background:url(img/stats-h1-bg.png) repeat;
 	display:block;
 	margin:0 -6px -6px -6px;
 	padding:6px 0 6px 6px;
