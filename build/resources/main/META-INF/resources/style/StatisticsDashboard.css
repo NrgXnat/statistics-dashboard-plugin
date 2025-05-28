@@ -235,28 +235,3 @@ color:black;
 .thumbnailList {
 }
 
-/* --- priority states ---*/
-
-.lowPriority {
-	color:#777;
-	font-style:italic;
-}
-
-/* --- D3js Charting ---*/
-
-.chart {
-	border-left: 1px solid #ccc;
-	margin-top:4px;
-}
-.chart div {
-	background-color: #ccc;
-	border-radius: 0 3px 3px 0;
-	color: white;
-	font: 10px sans-serif;
-	height: 18px;
-	margin: 0 0 6px;
-	text-align: right;
-}
-.filtered .chart div {
-	background-color: #dedede;
-}

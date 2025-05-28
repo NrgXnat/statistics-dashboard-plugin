@@ -5,7 +5,7 @@ XNAT.app.displayNames.plural = getObject(XNAT.app.displayNames.plural || {});
 XNAT.plugin = getObject(XNAT.plugin || {});
 XNAT.plugin.SDB = getObject(XNAT.plugin.SDB || {});
 
-console.log('StatisticsDashboard.js');
+console.log('XnatStatisticsDashboard.js');
 
 (function (factory) {
     if (typeof define === 'function' && define.amd) {
@@ -23,6 +23,17 @@ console.log('StatisticsDashboard.js');
    var innerPanelSize="320px";
 
    XNAT.plugin.SDB.launchTable = getObject(XNAT.plugin.SDB.launchTable || {});
+
+       XNAT.plugin.SDB.toggleSearchDisplayClick=function($divToToggle, $toggleBtn, $downloadBtn) {
+             $divToToggle.toggle();
+             if($divToToggle.css('display') === 'none'){
+                $toggleBtn.text('Show Results');
+                $downloadBtn.attr('disabled', 'disabled');
+             } else {
+                $toggleBtn.text('Hide Results');
+                $downloadBtn.removeAttr('disabled');
+             }
+       }
 
        XNAT.plugin.SDB.exportTableToCSV=function($table, filename) {
            //https://stackoverflow.com/questions/7161113/how-do-i-export-html-table-data-as-csv-file
@@ -54,12 +65,9 @@ console.log('StatisticsDashboard.js');
                    .split(tmpColDelim).join(colDelim) + '"';
 
            // Data URI
-           //var csvData = 'data:application/csv;charset=utf-8,' + encodeURIComponent(csv);
            var blob = new Blob([csv], {type: 'text/csv;charset=utf-8;'});
 
            if (window.navigator.msSaveBlob) { // IE 10+
-               //alert('IE' + csv);
-               //window.navigator.msSaveOrOpenBlob(new Blob([csv], {type: "text/plain;charset=utf-8;"}), filename);
                window.navigator.msSaveOrOpenBlob(blob, filename);
            } else {
                // DOESNT WORK ON FIREFOX within XNAT, does seem to work in FF from other sites
@@ -138,7 +146,9 @@ console.log('StatisticsDashboard.js');
                        });
                        rowDataWithColumns += '</tr>';
 		               $('tbody#xnat-table-datarows-tbody').append(rowDataWithColumns);
+		               //Start with a hidden table rows
                      });
+		             $('tbody#xnat-table-datarows-tbody').css("display", "none");
 
                       // Row counts
                      var nres = rows.length.toString();
@@ -163,6 +173,43 @@ XNAT.plugin.SDB.statisticsManager = new function (){
 	this.computedStats=[];
 
 	this.createErrorBarChart=function() {
+	    //X_Axis label, Y_Axis labels
+        var X_AXIS = 'Buckets';
+        var Y_AXIS = 'Values';
+        let labelContent = spawn('div.panel', [
+                    spawn('label','Label for X-Axis:'),
+                    spawn('input', { type: 'text', id: 'xaxisLabel' }),
+                    spawn('br.clear'),
+                    spawn('label','Label for Y-Axis:'),
+                    spawn('input', { type: 'text', id: 'yaxisLabel' })
+                    ]);
+
+        var modal = {
+            title: 'Assign labels for X and Y axis',
+            content: labelContent,
+            width: 550,
+            scroll: true,
+            buttons: [{
+                label: 'Create',
+                isDefault: true,
+                close: true,
+                action: function(obj) {
+                    X_AXIS = document.getElementById('xaxisLabel').value;
+                    Y_AXIS = document.getElementById('yaxisLabel').value;
+                    XNAT.plugin.SDB.statisticsManager.drawErrorBarChart(X_AXIS, Y_AXIS);
+                }
+            },
+            {
+                label: 'Cancel',
+                isDefault: false,
+                close: true
+            }
+            ]
+        };
+          XNAT.ui.dialog.open(modal);
+     }
+
+	this.drawErrorBarChart=function(X_AXIS, Y_AXIS) {
         //Build data to create chart
         var data = [];
         var BUCKET = 'bucket';
@@ -178,8 +225,6 @@ XNAT.plugin.SDB.statisticsManager = new function (){
         var SHOW_LEGEND = true;
         var HORIZONTAL = false;
         var TITLE = "Error Bar Chart";
-        var X_AXIS = 'Organ';
-        var Y_AXIS = '% Injected dose per gram organ';
         var STACKED = false;
 
         var datasets = SERIES.map(function(el) {

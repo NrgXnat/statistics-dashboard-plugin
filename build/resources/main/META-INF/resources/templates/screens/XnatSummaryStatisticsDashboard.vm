@@ -1,14 +1,19 @@
+#set ($template = $data.getTemplateInfo())
+$!template.setLayoutTemplate("Search.vm")
+
 #* @vtlvariable name="user" type="org.nrg.xdat.security.XDATUser" *#
 #* @vtlvariable name="siteConfig" type="org.nrg.xdat.preferences.SiteConfigPreferences" *#
 #* @vtlvariable name="turbineUtils" type="org.nrg.xdat.turbine.utils.TurbineUtils" *#
 #* @vtlvariable name="displayManager" type="org.nrg.xdat.display.DisplayManager" *#
-<!--BEGIN /screens/Xnat_Summary_Statistics_Dashboard.vm -->
+
+<!--BEGIN /screens/XnatSummaryStatisticsDashboard.vm -->
+
 <link href="$content.getURI('style/StatisticsDashboard.css')" rel="stylesheet" type="text/css" />
 <script type="text/javascript" src="$content.getURI("/scripts/lib/jquery-ui/jquery-ui.js")"></script>
-<script src='https://unpkg.com/simple-statistics@7.8.8/dist/simple-statistics.min.js'></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.8.0/Chart.bundle.min.js"></script>
-<script src="$content.getURI('scripts/statsdb/Plugin.Errorbars.js')"></script>
-<script src="$content.getURI('scripts/statsdb/Plugin.CustomBackgroundColor.js')"></script>
+<script src="$content.getURI('scripts/xnat/plugin/xnatstatsdb/simple-statistics.min_v7.8.8.js')"></script>
+<script src="$content.getURI('scripts/xnat/plugin/xnatstatsdb/Chart.bundle.min.js')"></script>
+<script src="$content.getURI('scripts/xnat/plugin/xnatstatsdb/Plugin.Errorbars.js')"></script>
+<script src="$content.getURI('scripts/xnat/plugin/xnatstatsdb/Plugin.CustomBackgroundColor.js')"></script>
 
 
 #if($!xss)
@@ -22,6 +27,19 @@
 
 #set($hide=true)
 <div name="content area" id="dashboard">
+    <div id="dashboard_results" style="clear:both">
+      	<div class="dashboardPanel fullCol" style="width:99%">
+			<h1>Search Results <span id="filter_display" class="filter_display"></span>
+			 <button class="btn btn-sm" id="downloadCSV" disabled onclick="XNAT.plugin.SDB.exportTableToCSV($('table#xnat-table'), 'processing_data.csv')">Download as CSV</button>
+			 <button class="btn btn-sm" id="toggleSearchDisplay" style="float:right;margin-right:20px" onclick="XNAT.plugin.SDB.toggleSearchDisplayClick($('tbody#xnat-table-datarows-tbody'), $('button#toggleSearchDisplay'), $('button#downloadCSV'))">Show Results</button>
+			</h1>
+			<div class="yui-skin-sam">
+				<div id="primary_table" class="data-table-container"  style="overflow:auto">
+
+				</div>
+			</div>
+    	</div>
+    </div>
 	<div id="dashboard_dropdown" style="clear:both;">
       	<div class="dashboardPanel fullCol" style="width:99%;height:90px">
 			<h1>Summary Statistics: <span id="filter_display" class="filter_display"></span><span class="dash_control" style="margin-bottom:5px;padding-right:24px"></h1>
@@ -30,36 +48,26 @@
     	</div>
 	</div>
 
-    <div class="dashboardPanel fullCol" style="width:99%">
+    <div class="dashboardPanel fullCol" style="width:99%; height:100%">
 		<h1>Measures of central tendency
 		    <button class="btn btn-sm" id="download" onclick="XNAT.plugin.SDB.statisticsManager.createErrorBarChart()">Create Error-bar</button>
 		    <a id="downloadChart" download="ChartImage.jpg" href="" class="btn btn-primary float-right bg-flat-color-1">
                <i class="fa fa-download"></i>
              </a>
 		 </h1>
-		<div class="panelGroup" style="overflow:auto;width:90%;font-size:small">
+		<div class="panelGroup" height="100%" style="overflow:auto;height:100%;width:90%;font-size:small">
             <div id="dashboard_filters" style="clear:both;"></div>
             <canvas id="summaryChart" height="450" width="600"></canvas>
 	    </div>
     </div>
 
-    <div id="dashboard_results" style="clear:both">
-      	<div class="dashboardPanel fullCol" style="width:99%">
-			<h1>Search Results <span id="filter_display" class="filter_display"></span>  <button class="btn btn-sm" id="download" onclick="XNAT.plugin.SDB.exportTableToCSV($('table#xnat-table'), 'processing_data.csv')">Download as CSV</button>	</h1>
-			<div class="yui-skin-sam">
-				<div id="primary_table" class="data-table-container" style="overflow:auto">
-
-				</div>
-			</div>
-    	</div>
-    </div>
 </div>
 
-<script type="text/javascript" src="$content.getURI("scripts/statsdb/StatisticsDashboard.js")"></script>
+<script type="text/javascript" src="$content.getURI("scripts/xnat/plugin/xnatstatsdb/StatisticsDashboard.js")"></script>
 
 <BR/>
 <BR/>
 
-<!--END /screens/Xnat_Summary_Statistics_Dashboard.vm -->
+<!--END /screens/XnatSummaryStatisticsDashboard.vm -->
 
 
