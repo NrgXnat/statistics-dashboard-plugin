@@ -175,7 +175,7 @@ XNAT.plugin.SDB.statisticsManager = new function (){
 
 	this.createErrorBarChart=function() {
 	    if (XNAT.plugin.SDB.statisticsManager.computedStats.length === 0) {
-            alert("Please select data to create the Error bar by generating statistics");
+	        XNAT.dialog.alert('Please select data to create the Error bar by generating statistics');
             return;
 	    }
 
