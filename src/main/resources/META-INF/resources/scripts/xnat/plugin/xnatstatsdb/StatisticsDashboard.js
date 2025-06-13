@@ -114,7 +114,7 @@ console.log('XnatStatisticsDashboard.js');
                     divContent += '		            <tr id="xnat-table-header-row1">								';
                     divContent += '		            </tr>															';
                     divContent += '	            </thead>																';
-                    divContent += '	            <tbody id="xnat-table-datarows-tbody" style="height: 500px;">									';
+                    divContent += '	            <tbody id="xnat-table-datarows-tbody" style="height: auto;">									';
                     divContent += '             </tbody>																';
                     divContent += '	        </table>																';
                     divContent += '	</div>																		';
