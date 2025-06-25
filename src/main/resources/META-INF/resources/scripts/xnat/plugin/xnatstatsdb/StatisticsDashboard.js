@@ -56,7 +56,7 @@ console.log('XnatStatisticsDashboard.js');
                    return $cols.map(function (j, col) {
                        var $col = $(col), text = $col.text();
 
-                       return text.replace(/ +/, '').replace(/"/g, '""'); // escape double quotes, whitespace
+                       return text.replace(/"/g, '""'); // escape double quotes;
 
                    }).get().join(tmpColDelim);
 
