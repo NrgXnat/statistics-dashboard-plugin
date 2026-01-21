@@ -2,7 +2,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.9.1"
+        vXnat = "1.10.0-RC-SNAPSHOT"
         pluginAppName = "XNAT Statistics Dashboard"
     }
 }
@@ -11,18 +11,18 @@ plugins {
     id "idea"
     id "java"
     id "maven-publish"
-    id "com.palantir.git-version" version "0.12.1"
-    id "io.spring.dependency-management" version "1.0.9.RELEASE"
-    id "io.franzbecker.gradle-lombok" version "4.0.0"
+    id "com.palantir.git-version" version "3.1.0"
+    id "io.spring.dependency-management" version "1.1.7"
+    id "io.freefair.lombok" version "8.14.3"
     id "net.linguica.maven-settings" version "0.5"
 }
 
 group "org.nrg.xnatx.plugins"
-version "1.0-SNAPSHOT"
+version "1.0-java21-SNAPSHOT"
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = 21
+    targetCompatibility = 21
 }
 
 def vMockito = "1.10.19"
@@ -45,6 +45,10 @@ dependencyManagement {
             ])
         }
     }
+}
+
+lombok {
+    version = dependencyManagement.importedProperties["lombok.version"] as String
 }
 
 // Use this configuration to put dependencies into the fat jar
@@ -117,7 +121,7 @@ ext.gitManifest = manifest {
 
 task fatJar(type: Jar) {
     zip64 true
-    classifier = "fat"
+    archiveClassifier = "fat"
     from {
         configurations.implementAndInclude.collect { it.isDirectory() ? it : zipTree(it) }
     } {
@@ -149,7 +153,7 @@ jar{
 }
 
 task sourceJar(type: Jar, dependsOn: classes) {
-    classifier = "sources"
+    archiveClassifier = "sources"
     manifest {
         from gitManifest
     }
@@ -157,7 +161,7 @@ task sourceJar(type: Jar, dependsOn: classes) {
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
-    classifier = "javadoc"
+    archiveClassifier = "javadoc"
     manifest {
         from gitManifest
     }
