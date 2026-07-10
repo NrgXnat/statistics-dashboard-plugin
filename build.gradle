@@ -2,7 +2,7 @@
 
 buildscript {
     ext {
-        vXnat = "1.9.1"
+        vXnat = "1.10.1-SNAPSHOT"
         pluginAppName = "XNAT Statistics Dashboard"
     }
 }
@@ -11,18 +11,17 @@ plugins {
     id "idea"
     id "java"
     id "maven-publish"
-    id "com.palantir.git-version" version "0.12.1"
-    id "io.spring.dependency-management" version "1.0.9.RELEASE"
-    id "io.franzbecker.gradle-lombok" version "4.0.0"
-    id "net.linguica.maven-settings" version "0.5"
+    id "com.palantir.git-version" version "3.1.0"
+    id "io.spring.dependency-management" version "1.1.7"
+    id "io.freefair.lombok" version "8.14.3"
 }
 
 group "org.nrg.xnatx.plugins"
-version "1.0-SNAPSHOT"
+version "1.1.0-SNAPSHOT"
 
 java {
-    sourceCompatibility = JavaVersion.VERSION_1_8
-    targetCompatibility = JavaVersion.VERSION_1_8
+    sourceCompatibility = 21
+    targetCompatibility = 21
 }
 
 def vMockito = "1.10.19"
@@ -47,6 +46,11 @@ dependencyManagement {
     }
 }
 
+// BOM 1.10.1-SNAPSHOT dropped importedProperties — hardcode
+lombok {
+    version = "1.18.34"
+}
+
 // Use this configuration to put dependencies into the fat jar
 configurations {
     implementation.extendsFrom(implementAndInclude)
@@ -66,14 +70,16 @@ dependencies {
         exclude group: '*'
     }
 
-    implementation "org.nrg.xnat:xnat-data-models"
+    // xnat-data-models merged into xnat-web in monorepo 1.10 — no longer a separate artifact
     implementation "org.nrg:framework"
     implementation ("turbine:turbine") {
         transitive = false
     }
     implementation ("org.apache.velocity:velocity") {
         transitive = false
-    }}
+    }
+    compileOnly "ecs:ecs"
+}
 
 
 // Pulls in the Jenkins BUILD_NUMBER environment variable if available.
@@ -101,23 +107,23 @@ try {
     isCleanTag = false
 }
 
-ext.gitManifest = manifest {
-    attributes "Application-Name": pluginAppName,
-            "Build-Date": buildDate,
-            "Build-Number": buildNumber,
-            "Implementation-Version": project.version,
-            "Implementation-Sha": gitHash,
-            "Implementation-Sha-Full": gitHashFull,
-            "Implementation-Commit": commitDistance,
-            "Implementation-LastTag": lastTag,
-            "Implementation-Branch": branchName,
-            "Implementation-CleanTag": isCleanTag,
-            "Implementation-Dirty": isDirty
-}
+ext.gitManifestAttrs = [
+        "Application-Name"        : pluginAppName,
+        "Build-Date"              : buildDate,
+        "Build-Number"            : buildNumber,
+        "Implementation-Version"  : project.version,
+        "Implementation-Sha"      : gitHash,
+        "Implementation-Sha-Full" : gitHashFull,
+        "Implementation-Commit"   : commitDistance,
+        "Implementation-LastTag"  : lastTag,
+        "Implementation-Branch"   : branchName,
+        "Implementation-CleanTag" : isCleanTag,
+        "Implementation-Dirty"    : isDirty
+]
 
 task fatJar(type: Jar) {
     zip64 true
-    classifier = "fat"
+    archiveClassifier.set("fat")
     from {
         configurations.implementAndInclude.collect { it.isDirectory() ? it : zipTree(it) }
     } {
@@ -127,7 +133,7 @@ task fatJar(type: Jar) {
     }
     duplicatesStrategy "exclude"
     manifest {
-        from gitManifest
+        attributes gitManifestAttrs
     }
     with jar
 }
@@ -139,7 +145,7 @@ sourceSets.main.java {
 
 jar{
     manifest {
-        from gitManifest
+        attributes gitManifestAttrs
     }
     doLast {
         if (!gradle.taskGraph.hasTask(":fatJar")) {
@@ -149,17 +155,17 @@ jar{
 }
 
 task sourceJar(type: Jar, dependsOn: classes) {
-    classifier = "sources"
+    archiveClassifier.set("sources")
     manifest {
-        from gitManifest
+        attributes gitManifestAttrs
     }
     from sourceSets.main.allSource
 }
 
 task javadocJar(type: Jar, dependsOn: javadoc) {
-    classifier = "javadoc"
+    archiveClassifier.set("javadoc")
     manifest {
-        from gitManifest
+        attributes gitManifestAttrs
     }
     from javadoc.destinationDir
 }
@@ -194,13 +200,17 @@ publishing {
     }
     repositories {
         maven {
-            if (project.version.endsWith("-SNAPSHOT")) {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
-            } else {
-                url "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
-            }
-            // The value for name must match <id> in ~/.m2/settings.xml
             name = "XNAT_Artifactory"
+            url = project.version.toString().endsWith("-SNAPSHOT")
+                ? "https://nrgxnat.jfrog.io/nrgxnat/libs-snapshot-local"
+                : "https://nrgxnat.jfrog.io/nrgxnat/libs-release-local"
+            // CI injects ORG_GRADLE_PROJECT_artifactoryUser/Token env vars (Gradle maps
+            // these to project properties). Local devs can set artifactoryUser/Token in
+            // ~/.gradle/gradle.properties. Mirrors monorepo's buildSrc convention.
+            credentials {
+                username = (project.findProperty("artifactoryUser")  ?: System.getenv("ARTIFACTORY_USER"))  ?: ""
+                password = (project.findProperty("artifactoryToken") ?: System.getenv("ARTIFACTORY_TOKEN")) ?: ""
+            }
         }
     }
 }
